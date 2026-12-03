@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<nomenclature:Nomenclature xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:nomenclature="http://iroko.example/nomenclature" titre="table">
+  <lignes designation="plateau" longueur="120.0" largeur="80.0" epaisseur="4.0" volume="38400.0"/>
+  <lignes designation="pied 1" longueur="70.0" largeur="5.0" epaisseur="5.0" volume="1750.0"/>
+  <lignes designation="pied 2" longueur="70.0" largeur="5.0" epaisseur="5.0" volume="1750.0"/>
+  <lignes designation="pied 3" longueur="70.0" largeur="5.0" epaisseur="5.0" volume="1750.0"/>
+  <lignes designation="pied 4" longueur="70.0" largeur="5.0" epaisseur="5.0" volume="1750.0"/>
+</nomenclature:Nomenclature>

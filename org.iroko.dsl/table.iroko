@@ -1,0 +1,7 @@
+meuble "table" {
+	piece "plateau" longueur 120 largeur 80 epaisseur 4
+	piece "pied 1" longueur 70 largeur 5 epaisseur 5
+	piece "pied 2" longueur 70 largeur 5 epaisseur 5
+	piece "pied 3" longueur 70 largeur 5 epaisseur 5
+	piece "pied 4" longueur 70 largeur 5 epaisseur 5
+}
