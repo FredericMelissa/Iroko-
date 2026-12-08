@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<iroko:Meuble
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:iroko="http://iroko.example/iroko"
+    xsi:schemaLocation="http://iroko.example/iroko ../iroko.ecore"
+    nom="table">
+  <pieces nom="plateau"
+      longueur="120.0"
+      largeur="80.0"
+      epaisseur="4.0"/>
+  <pieces nom="pied 1"
+      longueur="70.0"
+      largeur="5.0"
+      epaisseur="5.0"/>
+  <pieces nom="pied 2"
+      longueur="70.0"
+      largeur="5.0"
+      epaisseur="5.0"/>
+  <pieces nom="pied 3"
+      longueur="70.0"
+      largeur="5.0"
+      epaisseur="5.0"/>
+  <pieces nom="pied 4"
+      longueur="70.0"
+      largeur="5.0"
+      epaisseur="5.0"/>
+</iroko:Meuble>

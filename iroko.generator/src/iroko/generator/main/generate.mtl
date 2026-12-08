@@ -1,0 +1,24 @@
+[comment encoding = UTF-8 /]
+[module generate('http://iroko.example/nomenclature')/]
+
+[comment @main/]
+[template public generate(n : Nomenclature)]
+[file (n.titre.concat('.nomenclature.ts'), false, 'UTF-8')]
+export interface Ligne {
+  designation: string;
+  longueur: number;
+  largeur: number;
+  epaisseur: number;
+  volume: number;
+}
+
+export const nomenclature[n.titre.toUpperFirst()/]: Array<Ligne> = Array.of(
+[for (l : Ligne | n.lignes) separator(',')]
+  { designation: "[l.designation/]", longueur: [l.longueur/], largeur: [l.largeur/], epaisseur: [l.epaisseur/], volume: [l.volume/] }[/for]
+);
+
+[protected ('manuel')]
+// Code ecrit a la main ici.
+[/protected]
+[/file]
+[/template]

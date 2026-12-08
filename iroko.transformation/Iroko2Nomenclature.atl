@@ -1,0 +1,29 @@
+-- @path Iroko=/iroko.metamodel/iroko.ecore
+-- @path Nomenclature=/iroko.transformation/Nomenclature.ecore
+module Iroko2Nomenclature;
+create OUT : Nomenclature from IN : Iroko;
+
+-- Helper : volume d'une pièce (longueur x largeur x epaisseur)
+helper context Iroko!Piece def : volume : Real =
+	self.longueur * self.largeur * self.epaisseur;
+
+-- Un meuble devient une nomenclature
+rule Meuble2Nomenclature {
+	from m : Iroko!Meuble
+	to n : Nomenclature!Nomenclature (
+		titre <- m.nom,
+		lignes <- m.pieces
+	)
+}
+
+-- Chaque pièce devient une ligne de la nomenclature
+rule Piece2Ligne {
+	from p : Iroko!Piece
+	to l : Nomenclature!Ligne (
+		designation <- p.nom,
+		longueur <- p.longueur,
+		largeur <- p.largeur,
+		epaisseur <- p.epaisseur,
+		volume <- p.volume
+	)
+}
