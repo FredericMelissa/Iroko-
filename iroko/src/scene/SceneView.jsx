@@ -1,0 +1,45 @@
+// Vue 3D : caméra orbitale (toutes les directions, y compris par en dessous), grille, axes, pièces et poignées.
+import { Canvas } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei'
+import { useStore } from '../store/useStore.js'
+import { useChevauchements } from '../store/useChevauchements.js'
+import Axes from './Axes.jsx'
+import PieceMesh from './PieceMesh.jsx'
+import CameraRig from './CameraRig.jsx'
+import Poignees from './Poignees.jsx'
+
+export default function SceneView() {
+  const pieces = useStore((s) => s.meuble.pieces)
+  const selectionId = useStore((s) => s.selectionId)
+  const selectionner = useStore((s) => s.selectionner)
+  const { ids: enChevauchement } = useChevauchements()
+
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      <Canvas
+        camera={{ position: [200, 150, 240], fov: 45, near: 1, far: 5000 }}
+        onPointerMissed={() => selectionner(null)} // clic dans le vide : désélection
+      >
+        <color attach="background" args={['#2b2f36']} />
+
+        {/* Deux lumières directionnelles opposées : le dessous des pièces reste visible (F-07) */}
+        <ambientLight intensity={0.7} />
+        <directionalLight position={[200, 400, 300]} intensity={1.1} />
+        <directionalLight position={[-200, -300, -200]} intensity={0.6} />
+
+        {/* Grille faite de lignes seulement : elle ne masque rien vue de dessous (F-08) */}
+        <gridHelper args={[400, 40, '#5b616b', '#41464f']} />
+        <Axes />
+        <Poignees />
+
+        {pieces.map((p) => (
+          <PieceMesh key={p.id} piece={p} selectionnee={p.id === selectionId} chevauche={enChevauchement.has(p.id)} />
+        ))}
+
+        {/* makeDefault : les boutons de vues standard retrouvent ces contrôles */}
+        <OrbitControls makeDefault target={[60, 35, -40]} maxDistance={2000} />
+        <CameraRig />
+      </Canvas>
+    </div>
+  )
+}
