@@ -7,6 +7,7 @@ import PieceList from './ui/PieceList.jsx'
 import PiecePanel from './ui/PiecePanel.jsx'
 import Messages from './ui/Messages.jsx'
 import StartScreen from './ui/StartScreen.jsx'
+import Consigne from './ui/Consigne.jsx'
 
 // F-25 : le navigateur demande confirmation avant de fermer ou recharger la page si le meuble est modifié
 function useAvertissementSortie() {
@@ -30,6 +31,7 @@ export default function App() {
       <Toolbar />
       <main className="zone-3d">
         <SceneView />
+        <Consigne />
       </main>
       <aside className="panneau">
         <PieceList />

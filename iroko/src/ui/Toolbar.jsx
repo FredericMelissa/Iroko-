@@ -11,6 +11,8 @@ export default function Toolbar() {
   const annuler = useStore((s) => s.annuler)
   const retablir = useStore((s) => s.retablir)
   const renommerMeuble = useStore((s) => s.renommerMeuble)
+  const outil = useStore((s) => s.outil)
+  const definirOutil = useStore((s) => s.definirOutil)
 
   return (
     <header className="barre-haut">
@@ -27,7 +29,7 @@ export default function Toolbar() {
         }}
       />
       {modifie && <span className="point-modifie" title="Modifications non enregistrées">●</span>}
-
+      
       <div className="groupe">
         <button onClick={nouveau}>Nouveau</button>
         <button onClick={ouvrir}>Ouvrir</button>
@@ -40,6 +42,13 @@ export default function Toolbar() {
         <button disabled={rienARetablir} onClick={retablir}>Rétablir</button>
       </div>
 
+      <div className="groupe">
+        <button className={outil === 'deplacer' ? 'actif' : ''} onClick={() => definirOutil('deplacer')}>Déplacer</button>
+        <button className={outil === 'dimensionner' ? 'actif' : ''} onClick={() => definirOutil('dimensionner')}>Dimensionner</button>
+        <button className={outil === 'points' ? 'actif' : ''} onClick={() => definirOutil('points')}>Relier par points</button>
+        <button className={outil === 'rectangle' ? 'actif' : ''} onClick={() => definirOutil('rectangle')}>Rectangle</button>
+      </div>
+      
       <div className="groupe">
         {VUES.map(([cle, libelle]) => (
           <button key={cle} onClick={() => commandesCamera.vue(cle)}>{libelle}</button>

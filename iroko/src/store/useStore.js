@@ -6,6 +6,9 @@ import { boite, encombrement, pivoter } from '../domain/geometry.js';
 import { validerPiece, validerMeuble, nomUnique } from '../domain/validation.js';
 import { faceDeMateriau, directionDeMateriau } from '../domain/faces.js';
 import { positionCollee } from '../domain/snap.js';
+import { redimensionner } from '../domain/dimensions.js';
+import { positionApresLiaison } from '../domain/points.js';
+import { pieceDepuisRectangle, nomParDefaut } from '../domain/dessin.js';
 
 const LIMITE_HISTORIQUE = 100;
 const nouvelId = () => 'p' + Math.random().toString(36).slice(2, 10);
@@ -56,6 +59,9 @@ export const useStore = create((set, get) => {
         aimantation: true, // F-19
     apercu: null, // { id, position } pendant un glissement : affichage temporaire, hors historique
     mode: null, // ce que fait le prochain clic sur une face : 'coller' (F-21), 'peindre' (F-13b) ou null
+    outil: 'deplacer', // outil actif : 'deplacer' (flèches), 'dimensionner' (faces) ou 'points' (relier par points)
+    grab: null, // outil « points » : point saisi sur la pièce sélectionnée, { type, position, pieceId }
+    dessin: null, // outil « rectangle » : { plan, coin1 } puis { plan, coin1, coin2 } pendant le tracé
     passe: [],
     futur: [],
     modifie: false, // vrai s'il y a des modifications non enregistrées (F-25)
@@ -66,6 +72,7 @@ export const useStore = create((set, get) => {
     choisirTeinte: (nom) => set({ teinteActive: nom }),
     definirAimantation: (actif) => set({ aimantation: Boolean(actif) }),
     definirApercu: (apercu) => set({ apercu }),
+    definirOutil: (outil) => set({ outil, grab: null, dessin: null, apercu: null }), // changer d'outil annule toute saisie en cours
     definirMode: (mode) => set((s) => ({ mode: s.mode === mode ? null : mode })), // un second appel désactive le mode
     definirPas: (pas) => {
       if (typeof pas === 'number' && pas > 0) set({ pas });
@@ -172,6 +179,60 @@ export const useStore = create((set, get) => {
       }
       return resultat
     },
+        // Cote modifiée dans la vue : donne l'étendue demandée (cm) à la pièce sur l'axe k du monde ; la validation décide
+    redimensionnerAxe: (id, k, valeur) => {
+      const p = trouver(id);
+      if (!p) return { ok: false, erreurs: [] };
+      return changer(id, redimensionner(p, k, 'max', valeur));
+    },
+        // Étape B : saisir un point de la pièce sélectionnée, puis la relier à un point d'une autre pièce
+    saisirPoint: (point) => {
+      const { selectionId } = get();
+      if (!selectionId) {
+        notifier('info', "Sélectionne d'abord une pièce.");
+        return { ok: false };
+      }
+      if (point.pieceId !== selectionId) return { ok: false };
+      set({ grab: point });
+      return { ok: true };
+    },
+    annulerSaisie: () => set({ grab: null, apercu: null }),
+    relierParPoints: (cible) => {
+      const { grab, selectionId } = get();
+      const p = trouver(selectionId);
+      const autre = trouver(cible.pieceId);
+      if (!grab || !p || !autre || autre.id === p.id) return { ok: false, erreurs: [] };
+      const resultat = changer(selectionId, { position: positionApresLiaison(p, grab.position, cible.position) });
+      set({ grab: null, apercu: null });
+      if (resultat.ok) notifier('succes', `« ${p.nom} » est reliée à « ${autre.nom} ».`);
+      return resultat;
+    },
+        // Étape C : dessiner un rectangle sur une surface (deux clics), puis le tirer en épaisseur (troisième clic)
+    commencerRectangle: (plan, coin1) => {
+      set({ dessin: { plan, coin1 } });
+      return { ok: true };
+    },
+    fixerRectangle: (coin2) => {
+      const { dessin } = get();
+      if (!dessin || dessin.coin2) return { ok: false };
+      const trop = Math.abs(coin2[0] - dessin.coin1[0]) < 0.1 || Math.abs(coin2[1] - dessin.coin1[1]) < 0.1;
+      if (trop) return refuser([{ regle: 'RM3', message: 'Le rectangle est trop petit : éloigne le deuxième coin du premier.' }]);
+      set({ dessin: { ...dessin, coin2 } });
+      return { ok: true };
+    },
+    terminerPiece: (distance) => {
+      const { dessin, meuble } = get();
+      if (!dessin || !dessin.coin2) return { ok: false };
+      const base = pieceDepuisRectangle({ plan: dessin.plan, coin1: dessin.coin1, coin2: dessin.coin2, distance });
+      if (!base) return refuser([{ regle: 'RM3', message: "L'épaisseur est trop petite : tire davantage, ou tape une valeur (par exemple 4)." }]);
+      const piece = { ...base, id: nouvelId(), nom: nomParDefaut(meuble.pieces) };
+      const erreurs = validerPiece(piece, meuble.pieces);
+      if (erreurs.length) return refuser(erreurs);
+      appliquer({ ...meuble, pieces: [...meuble.pieces, piece] }, { selectionId: piece.id, dessin: null, apercu: null });
+      notifier('succes', `Pièce « ${piece.nom} » créée : ${piece.longueur} × ${piece.largeur} × ${piece.epaisseur} cm.`);
+      return { ok: true, id: piece.id };
+    },
+    annulerDessin: () => set({ dessin: null, apercu: null }),
     renommerMeuble: (nom) => {
       const meuble = { ...get().meuble, nom };
       const erreurs = validerMeuble(meuble).filter((e) => e.regle === 'RM1');

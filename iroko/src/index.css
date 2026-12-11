@@ -135,3 +135,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .carte h1 { margin: 0; color: var(--accent); }
 .carte p { margin: 0 0 8px; color: var(--texte-doux); }
 .carte button { padding: 10px 12px; }
+
+/* --- Étape A : cotes affichées sur la pièce sélectionnée --- */
+.cote { padding: 2px 8px; border: 1px solid; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: text; }
+.cote-saisie { width: 78px; padding: 2px 6px; border: 2px solid; border-radius: 6px; font: inherit; font-size: 0.8rem; text-align: center; }
+
+
+/* --- Étape B : outil « Relier par points » --- */
+.consigne { position: absolute; top: 12px; left: 12px; max-width: 60%; padding: 8px 12px; border-radius: 8px; background: rgba(42, 38, 34, 0.85); color: #fff; font-size: 0.85rem; pointer-events: none; }
+.etiquette-point { transform: translate(14px, 14px); padding: 2px 8px; border: 1px solid; border-radius: 6px; background: rgba(255, 255, 255, 0.95); color: #2a2622; font-size: 0.75rem; white-space: nowrap; }
+
+
+
+/* --- Étape C : outil Rectangle --- */
+.etiquette-dessin { transform: translate(16px, -28px); padding: 3px 10px; border: 1px solid #4da3ff; border-radius: 6px; background: rgba(255, 255, 255, 0.96); color: #2a2622; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }

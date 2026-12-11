@@ -5,14 +5,16 @@ import { TEINTES } from '../domain/constants.js'
 import { encombrement, modeleVersScene } from '../domain/geometry.js'
 import { faceDeMateriau } from '../domain/faces.js'
 import { useStore } from '../store/useStore.js'
+import { pieceAvecApercu } from './apercu.js'
 
 const COULEUR_BRUTE = '#d8c7a8' // face sans teinte
 const couleurDeTeinte = Object.fromEntries(TEINTES.map((t) => [t.nom, t.couleur]))
 
-export default function PieceMesh({ piece, selectionnee, chevauche = false }) {
-  // Pendant un glissement, la pièce est dessinée à la position d'aperçu (le store ne change qu'au relâchement)
-  const apercu = useStore((s) => (s.apercu && s.apercu.id === piece.id ? s.apercu.position : null))
-  const position = apercu ?? piece.position
+export default function PieceMesh({ piece: pieceStockee, selectionnee, chevauche = false }) {
+  // Pendant un glissement (déplacement ou redimensionnement), la pièce est dessinée d'après l'aperçu
+  const apercu = useStore((s) => (s.apercu && s.apercu.id === pieceStockee.id ? s.apercu : null))
+  const piece = pieceAvecApercu(pieceStockee, apercu)
+  const position = piece.position
 
   // Boîte dans le repère du modèle (coin minimal + encombrement), puis conversion en repère de la scène
   const t = encombrement(piece)
@@ -25,6 +27,7 @@ export default function PieceMesh({ piece, selectionnee, chevauche = false }) {
     if (e.delta > 4) return // un glissement de la souris (rotation de la vue) n'est pas un clic
     e.stopPropagation()
     const etat = useStore.getState()
+    if (etat.outil === 'points' || etat.outil === 'rectangle') return // la souris sert alors à relier ou à dessiner (brancherPoints.js, brancherRectangle.js)
     const materiau = e.face?.materialIndex
     if (etat.mode === 'peindre' && materiau !== undefined) return etat.peindreFaceCliquee(piece.id, materiau)
     if (etat.mode === 'coller') {
