@@ -113,10 +113,11 @@ export function aimanterExtrusion({ plan, rectangle, valeur, pieces, seuil = SEU
   return meilleur === null ? valeur : arrondir(valeur + meilleur)
 }
 
-// Nom proposé à une pièce dessinée : « pièce 1 », « pièce 2 »... (le premier numéro libre)
+// Nom proposé à une pièce dessinée : « pièce N », où N suit le nombre de pièces du meuble (5 pièces : « pièce 6 »).
+// Si ce nom existe déjà, on passe au numéro suivant : un nom n'est jamais en double.
 export function nomParDefaut(pieces) {
   const pris = new Set(pieces.map((p) => p.nom.trim()))
-  let n = 1
+  let n = pieces.length + 1
   while (pris.has(`pièce ${n}`)) n++
   return `pièce ${n}`
 }

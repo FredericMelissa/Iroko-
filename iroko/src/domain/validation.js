@@ -1,9 +1,10 @@
 // Règles métier RM1 à RM9. Chaque fonction renvoie une liste d'erreurs { regle, message } (vide = valide).
-import { FACES, TEINTES, VERSION_FORMAT } from './constants.js';
+import { FACES, TEINTES, GRAINS, VERSION_FORMAT } from './constants.js';
 import { orientationValide, couplesChevauchants } from './geometry.js';
 
 const nombreFini = (v) => typeof v === 'number' && Number.isFinite(v);
 const nomsTeintes = TEINTES.map((t) => t.nom);
+const nomsGrains = GRAINS.map((g) => g.nom);
 
 // Valide une pièce ; "autres" = les autres pièces du meuble (pour l'unicité du nom, RM4)
 export function validerPiece(piece, autres = []) {
@@ -27,6 +28,10 @@ export function validerPiece(piece, autres = []) {
   for (const [face, teinte] of Object.entries(piece.faces || {})) {
     if (!FACES.includes(face)) e.push({ regle: 'RM7', message: `Face inconnue : ${face}.` });
     else if (!nomsTeintes.includes(teinte)) e.push({ regle: 'RM7', message: `Teinte inconnue : ${teinte}.` });
+  }
+  for (const [face, grain] of Object.entries(piece.grains || {})) {
+    if (!FACES.includes(face)) e.push({ regle: 'RM7', message: `Face inconnue : ${face}.` });
+    else if (!nomsGrains.includes(grain)) e.push({ regle: 'RM7', message: `Grain inconnu : ${grain}.` });
   }
   return e;
 }

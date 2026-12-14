@@ -56,6 +56,7 @@ export const useStore = create((set, get) => {
     selectionId: null,
     pas: PAS_DEFAUT,
         teinteActive: null, // teinte choisie dans la palette (nom), utilisée pour peindre
+        grainActif: 'Grain fluide', // grain appliqué avec la teinte (null = teinte unie)
         aimantation: true, // F-19
     apercu: null, // { id, position } pendant un glissement : affichage temporaire, hors historique
     mode: null, // ce que fait le prochain clic sur une face : 'coller' (F-21), 'peindre' (F-13b) ou null
@@ -70,6 +71,7 @@ export const useStore = create((set, get) => {
     notifier,
     selectionner: (id) => set((s) => ({ selectionId: id, mode: s.mode === 'coller' ? null : s.mode })),
     choisirTeinte: (nom) => set({ teinteActive: nom }),
+    choisirGrain: (nom) => set({ grainActif: nom }),
     definirAimantation: (actif) => set({ aimantation: Boolean(actif) }),
     definirApercu: (apercu) => set({ apercu }),
     definirOutil: (outil) => set({ outil, grab: null, dessin: null, apercu: null }), // changer d'outil annule toute saisie en cours
@@ -141,21 +143,36 @@ export const useStore = create((set, get) => {
       return changer(id, pivoter(p, axe));
     },
 
-    // F-13a : la même teinte sur les six faces ; teinte = null retire la peinture
+        // F-13a : la même teinte (et le grain choisi) sur les six faces ; teinte = null retire la peinture
     peindrePiece: (id, teinte) => {
+      const { grainActif } = get();
       const faces = {};
-      if (teinte) FACES.forEach((f) => (faces[f] = teinte));
-      return changer(id, { faces });
+      const grains = {};
+      if (teinte) {
+        FACES.forEach((f) => {
+          faces[f] = teinte;
+          if (grainActif) grains[f] = grainActif;
+        });
+      }
+      return changer(id, { faces, grains });
     },
 
     // F-13b : une seule face
     peindreFace: (id, face, teinte) => {
       const p = trouver(id);
       if (!p) return { ok: false, erreurs: [] };
+      const { grainActif } = get();
       const faces = { ...p.faces };
-      if (teinte) faces[face] = teinte;
-      else delete faces[face];
-      return changer(id, { faces });
+      const grains = { ...(p.grains || {}) };
+      if (teinte) {
+        faces[face] = teinte;
+        if (grainActif) grains[face] = grainActif;
+        else delete grains[face];
+      } else {
+        delete faces[face];
+        delete grains[face];
+      }
+      return changer(id, { faces, grains });
     },
 
         // F-13b : clic sur une face en mode peinture. Le nom de la face suit la pièce, même pivotée (RM7).

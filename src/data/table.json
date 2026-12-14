@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "nom": "table",
+  "pieces": [
+    {
+      "id": "plateau", "nom": "plateau", "forme": "bloc",
+      "longueur": 120, "largeur": 80, "epaisseur": 4,
+      "position": { "x": 0, "y": 0, "z": 70 },
+      "orientation": [1, 0, 0, 0, 1, 0, 0, 0, 1],
+      "faces": { "dessus": "Teinte miel" }
+    },
+    {
+      "id": "pied1", "nom": "pied 1", "forme": "bloc",
+      "longueur": 70, "largeur": 5, "epaisseur": 5,
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "orientation": [0, 0, 1, 0, 1, 0, -1, 0, 0],
+      "faces": {}
+    },
+    {
+      "id": "pied2", "nom": "pied 2", "forme": "bloc",
+      "longueur": 70, "largeur": 5, "epaisseur": 5,
+      "position": { "x": 115, "y": 0, "z": 0 },
+      "orientation": [0, 0, 1, 0, 1, 0, -1, 0, 0],
+      "faces": {}
+    },
+    {
+      "id": "pied3", "nom": "pied 3", "forme": "bloc",
+      "longueur": 70, "largeur": 5, "epaisseur": 5,
+      "position": { "x": 0, "y": 75, "z": 0 },
+      "orientation": [0, 0, 1, 0, 1, 0, -1, 0, 0],
+      "faces": {}
+    },
+    {
+      "id": "pied4", "nom": "pied 4", "forme": "bloc",
+      "longueur": 70, "largeur": 5, "epaisseur": 5,
+      "position": { "x": 115, "y": 75, "z": 0 },
+      "orientation": [0, 0, 1, 0, 1, 0, -1, 0, 0],
+      "faces": {}
+    }
+  ]
+}

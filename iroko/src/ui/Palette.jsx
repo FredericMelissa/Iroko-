@@ -1,11 +1,14 @@
-// Palette de teintes : on choisit une teinte, puis on l'applique à la pièce sélectionnée entière (F-13a)
-// ou à une seule face cliquée dans la vue (F-13b).
-import { TEINTES } from '../domain/constants.js'
+// Palette de teintes et de grains : on choisit une teinte et un grain, puis on les applique à la pièce sélectionnée entière
+// (F-13a) ou à une seule face cliquée dans la vue (F-13b). Le grain remplace la teinte unie par un grain de bois (F-31).
+import { TEINTES, GRAINS } from '../domain/constants.js'
 import { useStore } from '../store/useStore.js'
+import { URL_GRAIN } from '../scene/textures.js'
 
 export default function Palette({ pieceId }) {
   const teinteActive = useStore((s) => s.teinteActive)
   const choisirTeinte = useStore((s) => s.choisirTeinte)
+  const grainActif = useStore((s) => s.grainActif)
+  const choisirGrain = useStore((s) => s.choisirGrain)
   const peindrePiece = useStore((s) => s.peindrePiece)
   const mode = useStore((s) => s.mode)
   const definirMode = useStore((s) => s.definirMode)
@@ -26,6 +29,30 @@ export default function Palette({ pieceId }) {
         ))}
       </div>
       <p className="vide">{teinteActive ?? 'Aucune teinte choisie'}</p>
+
+      <h3>Grain</h3>
+      <div className="grains">
+        <button
+          className={grainActif === null ? 'grain active' : 'grain'}
+          onClick={() => choisirGrain(null)}
+          title="Teinte unie, sans grain"
+          aria-label="Teinte unie"
+        >
+          Uni
+        </button>
+        {GRAINS.map((g) => (
+          <button
+            key={g.nom}
+            className={g.nom === grainActif ? 'grain active' : 'grain'}
+            style={{ backgroundImage: `url(${URL_GRAIN[g.nom]})` }}
+            onClick={() => choisirGrain(g.nom)}
+            title={g.nom}
+            aria-label={g.nom}
+          />
+        ))}
+      </div>
+      <p className="vide">{grainActif ?? 'Teinte unie (sans grain)'}</p>
+
       <div className="rangee">
         <button disabled={!teinteActive} onClick={() => peindrePiece(pieceId, teinteActive)}>
           Appliquer à la pièce
@@ -36,7 +63,7 @@ export default function Palette({ pieceId }) {
         </button>
       </div>
       {mode === 'peindre' && (
-        <p className="indice">Clique sur une face d'une pièce dans la vue : seule cette face prend la teinte.</p>
+        <p className="indice">Clique sur une face d'une pièce dans la vue : seule cette face prend la teinte et le grain.</p>
       )}
     </section>
   )

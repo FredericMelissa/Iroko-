@@ -133,10 +133,12 @@ test('aimantation de l\'extrusion : la face tirée s\'accroche au dessous du pla
   assert.equal(aimanterExtrusion({ ...base, rectangle: [[300, 300], [305, 305]], valeur: 69 }), 69) // hors de l'emprise
 })
 
-test('nom par défaut : le premier numéro libre', () => {
+test('nom par défaut : le numéro suit le nombre de pièces, sans jamais doubler un nom', () => {
   assert.equal(nomParDefaut([]), 'pièce 1')
-  assert.equal(nomParDefaut([{ nom: 'pièce 1' }, { nom: 'plateau' }]), 'pièce 2')
-  assert.equal(nomParDefaut([{ nom: 'pièce 2' }]), 'pièce 1')
+  assert.equal(nomParDefaut(table.pieces), 'pièce 6') // la table de référence a 5 pièces
+  assert.equal(nomParDefaut([...table.pieces, { nom: 'pièce 6' }]), 'pièce 7') // 6 pièces : le numéro 7
+  assert.equal(nomParDefaut([{ nom: 'pièce 1' }, { nom: 'plateau' }]), 'pièce 3')
+  assert.equal(nomParDefaut([{ nom: 'pièce 2' }]), 'pièce 3') // le nom « pièce 2 » est déjà pris : on passe au suivant
 })
 
 test('aperçu : le rectangle à plat est très mince, la boîte tirée a l\'épaisseur demandée', () => {
@@ -185,6 +187,6 @@ test('store : une pièce dessinée sous une pièce existante prend le nom suivan
   S().commencerRectangle({ axe: 2, valeur: 70, signe: -1 }, [50, 30]); S().fixerRectangle([55, 35])
   assert.ok(S().terminerPiece(-70).ok)
   const p = S().meuble.pieces.at(-1)
-  assert.equal(p.nom, 'pièce 1'); assert.deepEqual([p.longueur, p.largeur, p.epaisseur], [5, 5, 70]); assert.deepEqual(p.position, { x: 50, y: 30, z: 0 })
+  assert.equal(p.nom, 'pièce 6'); assert.deepEqual([p.longueur, p.largeur, p.epaisseur], [5, 5, 70]); assert.deepEqual(p.position, { x: 50, y: 30, z: 0 })
   assert.deepEqual(validerPiece(p, S().meuble.pieces), [])
 })
