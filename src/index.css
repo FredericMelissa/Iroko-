@@ -1,157 +1,318 @@
-/* Styles d'Iroko : disposition en grille, couleurs en variables (les axes reprennent X rouge, Y vert, Z bleu). */
+/* Styles d'Iroko Studio : thème sombre, accent doré. Les couleurs sont des variables ; X rouge, Y vert, Z bleu pour les axes. */
 :root {
-  --fond: #f3f0eb;
-  --surface: #ffffff;
-  --bord: #d9d3ca;
-  --texte: #2a2622;
-  --texte-doux: #6f675e;
-  --accent: #8a5a2b;
-  --accent-clair: #f1e4d3;
-  --scene: #2b2f36;
-  --axe-x: #e03b3b;
-  --axe-y: #3fb34f;
-  --axe-z: #3b6fe0;
-  --largeur-panneau: 320px;
-  color-scheme: light;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Thème sombre (par défaut) */
+  --fond: #15171b;
+  --barre: #1c1f24;
+  --surface: #23272e;
+  --surface-2: #2d323a;
+  --champ: #1a1d22;
+  --bord: #373c45;
+  --bord-fort: #101215;
+  --texte: #eeeae2;
+  --texte-2: #d6d2ca;
+  --texte-doux: #a0a6b0;
+  --placeholder: #6d7480;
+  --or: #dba84b;
+  --or-vif: #e9bb62;
+  --or-texte: #e9bb62;
+  --or-voile: rgba(219, 168, 75, 0.16);
+  --sur-or: #2a1f0e;
+  --selection-fond: rgba(219, 168, 75, 0.28);
+  --selection-bord: rgba(219, 168, 75, 0.5);
+  --survol: #383e48;
+  --survol-bord: #4a5160;
+  --danger: #ea7d70;
+  --alerte-fond: rgba(234, 125, 112, 0.12);
+  --alerte-bord: #7a3b34;
+  --alerte-texte: #f2b3aa;
+  --ok: #2f7d4a;
+  --panneau-fond: rgba(33, 36, 42, 0.95);
+  --onglets-fond: rgba(0, 0, 0, 0.18);
+  --consigne-fond: rgba(21, 23, 27, 0.88);
+  --ombre: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --accueil-fond: radial-gradient(ellipse at 50% 35%, #262a31 0%, #15171b 70%);
+  --axe-x: #ef5350;
+  --axe-y: #4caf50;
+  --axe-z: #4a8cf0;
+  --largeur-panneau: 300px;
+  /* anciens noms, encore utilisés ailleurs dans le code */
+  --accent: var(--or);
+  --accent-clair: var(--or-voile);
+  --scene: #16191e;
+  color-scheme: dark;
+  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
   color: var(--texte);
   background: var(--fond);
 }
 
-* { box-sizing: border-box; }
+/* Thème clair : seules les couleurs changent */
+:root[data-theme='clair'] {
+  --fond: #f3f0ea;
+  --barre: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ece8e0;
+  --champ: #ffffff;
+  --bord: #d6d0c5;
+  --bord-fort: #cfc9bd;
+  --texte: #25221d;
+  --texte-2: #3d382f;
+  --texte-doux: #6b655b;
+  --placeholder: #9a948a;
+  --or: #d49a31;
+  --or-vif: #c58a22;
+  --or-texte: #8a5a0b;
+  --or-voile: rgba(212, 154, 49, 0.16);
+  --selection-fond: rgba(212, 154, 49, 0.25);
+  --selection-bord: rgba(212, 154, 49, 0.65);
+  --survol: #ded9cf;
+  --survol-bord: #b9b2a5;
+  --danger: #b3382c;
+  --alerte-fond: rgba(179, 56, 44, 0.08);
+  --alerte-bord: #e0a39b;
+  --alerte-texte: #8a2a20;
+  --panneau-fond: rgba(255, 255, 255, 0.95);
+  --onglets-fond: rgba(0, 0, 0, 0.05);
+  --consigne-fond: rgba(255, 255, 255, 0.92);
+  --ombre: 0 10px 30px rgba(60, 50, 30, 0.18);
+  --accueil-fond: radial-gradient(ellipse at 50% 35%, #ffffff 0%, #f3f0ea 70%);
+  --scene: #e9e5dd;
+  color-scheme: light;
+}
 
+* { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 
+/* --- Boutons et champs --- */
 button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border: 1px solid var(--bord);
-  background: var(--surface);
-  border-radius: 6px;
+  background: var(--surface-2);
+  border-radius: 8px;
   padding: 6px 12px;
+  transition: background 0.12s, border-color 0.12s;
 }
-button:hover { background: var(--accent-clair); }
+button:hover:not(:disabled) { background: var(--survol); border-color: var(--survol-bord); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.icone { flex: none; }
 
-/* Grille : une barre en haut, puis la vue 3D et le panneau latéral */
+.primaire { background: var(--or); border-color: var(--or); color: var(--sur-or); font-weight: 600; }
+.primaire:hover:not(:disabled) { background: var(--or-vif); border-color: var(--or-vif); }
+.plein { width: 100%; }
+.actif { background: var(--or-voile); border-color: var(--or); color: var(--or-texte); }
+.actif:hover:not(:disabled) { background: var(--or-voile); border-color: var(--or-vif); }
+.danger { color: var(--danger); }
+
+input[type='text'], input:not([type]), .nouvelle input {
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+  background: var(--champ);
+  color: var(--texte);
+  font: inherit;
+}
+input::placeholder { color: var(--placeholder); }
+input:focus { border-color: var(--or); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--or); }
+
+/* --- Grille de l'application --- */
 .application {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr var(--largeur-panneau);
-  grid-template-rows: 52px 1fr;
-  grid-template-areas:
-    'haut haut'
-    'vue panneau';
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr auto;
 }
 
+/* Barre haute */
 .barre-haut {
-  grid-area: haut;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
-  background: var(--surface);
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 8px 16px;
+  background: var(--barre);
   border-bottom: 1px solid var(--bord);
 }
-.marque { font-weight: 700; font-size: 1.2rem; color: var(--accent); }
-.nom-meuble { flex: 1; color: var(--texte-doux); }
-.point-modifie { color: var(--accent); }
-.actions { display: flex; gap: 8px; }
+.marque { display: flex; align-items: center; gap: 8px; }
+.marque-nom { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; }
+.marque-sous { color: var(--texte-doux); font-size: 0.8rem; }
+.projet { display: flex; align-items: center; gap: 8px; padding-left: 20px; border-left: 1px solid var(--bord); color: var(--texte-doux); font-size: 0.85rem; }
+.projet input { width: 150px; background: transparent; border-color: transparent; color: var(--texte); }
+.projet input:hover { border-color: var(--bord); }
+.point-modifie { color: var(--or-texte); }
+.liens { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-left: auto; }
+.liens + .liens { margin-left: 0; padding-left: 14px; border-left: 1px solid var(--bord); }
+.liens button { background: none; border-color: transparent; padding: 4px 9px; font-size: 0.8rem; color: var(--texte-2); }
+.liens button:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; }
+.liens.historique button { color: var(--texte-doux); }
 
-.zone-3d {
-  grid-area: vue;
-  position: relative;
-  min-width: 0; /* permet à la scène 3D de rétrécir avec la fenêtre */
-  background: var(--scene);
-  color: #c9ced6;
-  display: grid;
-  place-items: center;
-}
-.placeholder { text-align: center; }
-
-.panneau {
-  grid-area: panneau;
-  overflow-y: auto;
-  padding: 16px;
-  background: var(--surface);
-  border-left: 1px solid var(--bord);
-}
-.panneau h2 { margin: 0 0 12px; font-size: 1rem; }
-.vide { color: var(--texte-doux); font-size: 0.9rem; }
-
-.liste-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ligne {
-  width: 100%;
+/* Barre d'outils */
+.barre-outils {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  text-align: left;
+  padding: 8px 16px;
+  background: var(--barre);
+  border-bottom: 1px solid var(--bord-fort);
 }
-.ligne .dims { color: var(--texte-doux); font-size: 0.85rem; }
-.ligne.selectionnee { border-color: var(--accent); background: var(--accent-clair); }
+.barre-outils > button { background: var(--surface); font-size: 0.85rem; }
+.separateur { flex: 1; }
+.vues { display: flex; gap: 4px; flex-wrap: wrap; }
+.vues button { background: none; border-color: transparent; padding: 4px 9px; font-size: 0.8rem; color: var(--texte-doux); }
 
-/* --- Panneau : sections, champs, palette, messages --- */
-.section { margin-bottom: 20px; }
-.section h2, .section h3 { margin: 0 0 10px; font-size: 0.95rem; }
-.champ { display: grid; grid-template-columns: 90px 1fr 24px; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.9rem; }
-.champ input, .nouvelle input { width: 100%; min-width: 0; padding: 5px 8px; border: 1px solid var(--bord); border-radius: 6px; font: inherit; }
-.champ small { color: var(--texte-doux); }
+/* Vue 3D */
+.zone-3d { position: relative; min-width: 0; min-height: 0; background: var(--scene); overflow: hidden; }
+.consigne {
+  position: absolute; top: 12px; left: 12px; max-width: min(46%, 520px);
+  padding: 8px 12px; border-radius: 8px;
+  background: var(--consigne-fond); border: 1px solid var(--bord);
+  color: var(--texte); font-size: 0.85rem; pointer-events: none;
+}
+
+/* Panneau flottant */
+.panneau {
+  position: absolute; top: 12px; right: 12px;
+  width: var(--largeur-panneau); max-height: calc(100% - 24px);
+  display: flex; flex-direction: column;
+  background: var(--panneau-fond);
+  border: 1px solid var(--bord); border-radius: 12px;
+  box-shadow: var(--ombre);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.onglets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; background: var(--onglets-fond); }
+.onglet { flex-direction: column; gap: 3px; padding: 8px 4px; font-size: 0.75rem; background: none; border-color: transparent; color: var(--texte-2); border-radius: 8px; }
+.onglet.actif-onglet { background: var(--or); border-color: var(--or); color: var(--sur-or); font-weight: 600; }
+.onglet.actif-onglet:hover:not(:disabled) { background: var(--or-vif); border-color: var(--or-vif); }
+.contenu-panneau { overflow-y: auto; padding: 14px; }
+
+.section { margin-bottom: 18px; }
+.section h2, .section h3 { margin: 0 0 10px; font-size: 0.95rem; font-weight: 600; }
+.vide { color: var(--texte-doux); font-size: 0.85rem; margin: 6px 0 0; }
+
+/* Création d'une pièce */
 .nouvelle { display: grid; gap: 6px; }
 .rangee { display: flex; gap: 6px; flex-wrap: wrap; }
-.mesure { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; margin-bottom: 4px; color: var(--texte-doux); }
-.palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 8px; }
-.teinte { height: 28px; padding: 0; border-radius: 6px; }
-.teinte.active { outline: 2px solid var(--accent); outline-offset: 2px; }
-.danger { color: #a33; border-color: #d9a5a5; }
-.axe-x { color: var(--axe-x); }
-.axe-y { color: var(--axe-y); }
-.axe-z { color: var(--axe-z); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.message { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); max-width: 480px; padding: 10px 16px; border-radius: 8px; background: #2a2622; color: #fff; z-index: 10; }
-.message.erreur { background: #a33; }
-.message.succes { background: #2f7d4a; }
+.rangee > input { flex: 1 1 0; width: 0; }
+.actions-piece { margin-top: 12px; }
+.actions-piece button { flex: 1; }
 
+/* Liste des pièces */
+.liste-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ligne { width: 100%; justify-content: space-between; gap: 8px; text-align: left; padding: 8px 10px; background: transparent; border-color: transparent; }
+.ligne .dims { color: var(--texte-doux); font-size: 0.8rem; }
+.ligne.selectionnee { background: var(--selection-fond); border-color: var(--selection-bord); }
 
-/* --- Barre d'outils (lot 6) : plusieurs groupes de boutons, la barre passe à la ligne si besoin --- */
-.application { grid-template-rows: auto 1fr; }
-.barre-haut { flex-wrap: wrap; gap: 8px 16px; padding: 8px 16px; }
-.champ-nom { padding: 5px 8px; border: 1px solid var(--bord); border-radius: 6px; font: inherit; min-width: 140px; }
-.groupe { display: flex; gap: 6px; flex-wrap: wrap; }
+/* Champs du panneau */
+.champ { display: grid; grid-template-columns: 92px 1fr 22px; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.85rem; }
+.champ > span { display: flex; align-items: center; gap: 7px; }
+.champ input { width: 100%; }
+.champ small { color: var(--texte-doux); }
+.pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.pastille-x { background: var(--axe-x); }
+.pastille-y { background: var(--axe-y); }
+.pastille-z { background: var(--axe-z); }
+.choix-axe { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; cursor: pointer; }
+.choix-axe span { display: flex; align-items: center; gap: 7px; }
+.section .plein + .indice, .section > .plein { margin-top: 4px; }
 
-.case { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-
-
-/* --- Lot 8 : modes, avertissement de chevauchement --- */
-.actif { background: var(--accent-clair); border-color: var(--accent); }
-.indice { margin: 8px 0 0; padding: 8px; border-radius: 6px; background: var(--accent-clair); font-size: 0.85rem; }
-.alerte { margin-bottom: 10px; padding: 8px 10px; border: 1px solid #d9a5a5; border-radius: 6px; background: #fbeaea; color: #7a2020; font-size: 0.85rem; }
+.case { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-top: 8px; }
+.indice { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--or-voile); font-size: 0.82rem; }
+.alerte { margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--alerte-bord); border-radius: 6px; background: var(--alerte-fond); color: var(--alerte-texte); font-size: 0.82rem; }
 .alerte strong { display: block; margin-bottom: 4px; }
 
+/* Sections repliables */
+.repli { border-top: 1px solid var(--bord); padding: 10px 0 2px; margin-top: 4px; }
+.repli summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; margin-bottom: 8px; font-size: 0.9rem; color: var(--texte-doux); }
+.repli summary::-webkit-details-marker { display: none; }
+.repli[open] summary .icone { transform: rotate(180deg); }
+.mesure { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; margin-bottom: 4px; color: var(--texte-doux); }
 
+/* Bois à prévoir */
+.bois { padding-top: 12px; border-top: 1px solid var(--bord); }
+.aide { margin: -2px 0 10px; font-size: 0.78rem; }
+.mesure.total { margin-top: 4px; color: var(--texte); font-weight: 600; }
 
-/* --- Lot 9 : écran de démarrage --- */
-.demarrage { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(42, 38, 34, 0.75); }
-.carte { display: grid; gap: 10px; width: min(360px, 90vw); padding: 28px; border-radius: 12px; background: var(--surface); text-align: center; }
-.carte h1 { margin: 0; color: var(--accent); }
-.carte p { margin: 0 0 8px; color: var(--texte-doux); }
-.carte button { padding: 10px 12px; }
+/* Matière */
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.teinte { height: 34px; padding: 0; border-radius: 8px; }
+.grains { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.grain { height: 38px; padding: 0; border-radius: 8px; background-size: cover; background-position: center; font-size: 0.72rem; }
+.teinte.active, .grain.active { outline: 2px solid var(--or); outline-offset: 2px; }
+.sous-actions { margin-top: 8px; }
+.sous-actions button { flex: 1; font-size: 0.8rem; }
 
-/* --- Étape A : cotes affichées sur la pièce sélectionnée --- */
-.cote { padding: 2px 8px; border: 1px solid; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: text; }
-.cote-saisie { width: 78px; padding: 2px 6px; border: 2px solid; border-radius: 6px; font: inherit; font-size: 0.8rem; text-align: center; }
+/* Barre d'état */
+.barre-etat { display: flex; align-items: center; gap: 8px; padding: 7px 16px; background: var(--barre); border-top: 1px solid var(--bord-fort); font-size: 0.8rem; color: var(--texte-2); }
+.etat-point { color: var(--texte-doux); }
+.etat-droite { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--texte-doux); }
+.badge-unite { padding: 1px 10px; border-radius: 999px; background: var(--ok); color: #fff; font-weight: 600; }
 
+/* Messages */
+.message { position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%); max-width: 480px; padding: 10px 16px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--bord); color: var(--texte); z-index: 10; }
+.message.erreur { background: #7a2e28; border-color: #a5463e; color: #fff; }
+.message.succes { background: #245f3a; border-color: #2f7d4a; color: #fff; }
 
-/* --- Étape B : outil « Relier par points » --- */
-.consigne { position: absolute; top: 12px; left: 12px; max-width: 60%; padding: 8px 12px; border-radius: 8px; background: rgba(42, 38, 34, 0.85); color: #fff; font-size: 0.85rem; pointer-events: none; }
+/* Cotes et étiquettes affichées sur la vue 3D (fond clair, lisibles sur la scène sombre) */
+.cote { padding: 2px 8px; border: 1px solid; border-radius: 999px; background: rgba(255, 255, 255, 0.94); font-size: 0.8rem; font-weight: 600; white-space: nowrap; cursor: text; }
+.cote-saisie { width: 78px; padding: 2px 6px; border: 2px solid; border-radius: 6px; background: #fff; color: #2a2622; font: inherit; font-size: 0.8rem; text-align: center; }
 .etiquette-point { transform: translate(14px, 14px); padding: 2px 8px; border: 1px solid; border-radius: 6px; background: rgba(255, 255, 255, 0.95); color: #2a2622; font-size: 0.75rem; white-space: nowrap; }
-
-
-
-/* --- Étape C : outil Rectangle --- */
 .etiquette-dessin { transform: translate(16px, -28px); padding: 3px 10px; border: 1px solid #4da3ff; border-radius: 6px; background: rgba(255, 255, 255, 0.96); color: #2a2622; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 
+/* Écran d'accueil */
+.demarrage {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  background: var(--accueil-fond);
+}
+.accueil { display: flex; flex-direction: column; align-items: center; padding: 24px; text-align: center; }
+.accueil h1 { margin: 14px 0 0; font-size: clamp(2.6rem, 7vw, 4rem); font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
+.accueil-sous { margin: 6px 0 0; color: var(--or-texte); font-size: 1.4rem; letter-spacing: 0.08em; }
+.accueil-phrase { margin: 14px 0 28px; font-size: 1.1rem; color: var(--texte-2); }
+.accueil-choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.choix { flex-direction: column; gap: 10px; width: 150px; min-height: 90px; padding: 14px 10px; border-radius: 10px; font-size: 0.95rem; line-height: 1.25; background: var(--surface-2); }
+.choix-principal { background: var(--or); border-color: var(--or); color: var(--sur-or); font-weight: 600; }
+.choix-principal:hover:not(:disabled) { background: var(--or-vif); border-color: var(--or-vif); }
 
-/* --- Étape D : choix du grain de bois --- */
-.grains { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 8px; }
-.grain { height: 38px; padding: 0; border-radius: 6px; background-size: cover; background-position: center; font-size: 0.75rem; }
-.grain.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Bouton de thème sur l'écran d'accueil */
+.accueil-theme { position: absolute; top: 16px; right: 16px; background: var(--surface-2); font-size: 0.8rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Fenêtre de confirmation (remplace window.confirm) */
+.confirmation-voile {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px;
+  background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px);
+  animation: confirmation-fondu 0.12s ease-out;
+}
+.confirmation {
+  width: min(420px, 100%); padding: 20px 22px 18px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--bord); border-top: 3px solid var(--or);
+  box-shadow: var(--ombre); color: var(--texte);
+  animation: confirmation-entree 0.14s ease-out;
+}
+.confirmation.danger { border-top-color: var(--danger); }
+.confirmation-entete { display: flex; align-items: center; gap: 10px; }
+.confirmation-entete h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.confirmation-icone {
+  display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%;
+  background: var(--or-voile); color: var(--or-texte);
+}
+.confirmation.danger .confirmation-icone { background: var(--alerte-fond); color: var(--danger); }
+.confirmation p { margin: 12px 0 0; color: var(--texte-2); font-size: 0.92rem; line-height: 1.45; }
+.confirmation-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.confirmation-actions button { padding: 7px 16px; }
+.bouton-principal { background: var(--or); border-color: var(--or); color: var(--sur-or); font-weight: 600; }
+.bouton-principal:hover:not(:disabled) { background: var(--or-vif); border-color: var(--or-vif); }
+.bouton-danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+.bouton-danger:hover:not(:disabled) { filter: brightness(1.1); background: var(--danger); border-color: var(--danger); }
+@keyframes confirmation-fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirmation-entree { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }

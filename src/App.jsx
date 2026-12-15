@@ -1,13 +1,14 @@
-// Disposition de l'écran : barre d'outils en haut, vue 3D au centre, panneau latéral à droite (section 3.2 du cahier).
+// Disposition de l'écran : barre haute et barre d'outils, vue 3D avec panneau flottant à droite, barre d'état en bas.
 import { useEffect, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import SceneView from './scene/SceneView.jsx'
 import Toolbar from './ui/Toolbar.jsx'
-import PieceList from './ui/PieceList.jsx'
-import PiecePanel from './ui/PiecePanel.jsx'
+import Panneau from './ui/Panneau.jsx'
+import StatusBar from './ui/StatusBar.jsx'
 import Messages from './ui/Messages.jsx'
 import StartScreen from './ui/StartScreen.jsx'
 import Consigne from './ui/Consigne.jsx'
+import Confirmation from './ui/Confirmation.jsx'
 
 // F-25 : le navigateur demande confirmation avant de fermer ou recharger la page si le meuble est modifié
 function useAvertissementSortie() {
@@ -32,13 +33,12 @@ export default function App() {
       <main className="zone-3d">
         <SceneView />
         <Consigne />
+        <Panneau />
       </main>
-      <aside className="panneau">
-        <PieceList />
-        <PiecePanel />
-      </aside>
+      <StatusBar />
       <Messages />
       {!demarre && <StartScreen onFermer={() => setDemarre(true)} />}
+      <Confirmation />
     </div>
   )
 }

@@ -1,7 +1,16 @@
-// Barre d'outils : fichiers (F-14, F-18), annuler/rétablir (F-17), vues standard (F-09), recentrer (F-24), export (F-23).
+// Deux bandeaux : la barre haute (marque, projet, fichiers, annuler/rétablir) et la barre d'outils (outils de la scène, vues).
 import { useStore } from '../store/useStore.js'
 import { commandesCamera, VUES } from '../scene/commandesCamera.js'
-import { nouveau, ouvrir, ouvrirReference, sauvegarder, exporter } from './actionsFichier.js'
+import { nouveau, ouvrir, ouvrirReference, sauvegarder, sauvegarderSous, exporter } from './actionsFichier.js'
+import BoutonTheme from './BoutonTheme.jsx'
+import { Icone, Logo } from './Icones.jsx'
+
+const OUTILS = [
+  ['deplacer', 'Déplacer', 'curseur'],
+  ['dimensionner', 'Dimensionner', 'dimensionner'],
+  ['points', 'Relier par points', 'points'],
+  ['rectangle', 'Rectangle', 'rectangle'],
+]
 
 export default function Toolbar() {
   const nom = useStore((s) => s.meuble.nom)
@@ -15,50 +24,65 @@ export default function Toolbar() {
   const definirOutil = useStore((s) => s.definirOutil)
 
   return (
-    <header className="barre-haut">
-      <div className="marque">Iroko</div>
-      <input
-        className="champ-nom"
-        key={nom}
-        defaultValue={nom}
-        aria-label="Nom du meuble"
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        onBlur={(e) => {
-          if (e.target.value === nom) return
-          if (!renommerMeuble(e.target.value).ok) e.target.value = nom
-        }}
-      />
-      {modifie && <span className="point-modifie" title="Modifications non enregistrées">●</span>}
-      
-      <div className="groupe">
-        <button onClick={nouveau}>Nouveau</button>
-        <button onClick={ouvrir}>Ouvrir</button>
-        <button onClick={sauvegarder}>Enregistrer</button>
-        <button onClick={ouvrirReference}>Table de référence</button>
-      </div>
+    <>
+      <header className="barre-haut">
+        <div className="marque">
+          <Logo taille={26} />
+          <span className="marque-nom">IROKO</span>
+          <span className="marque-sous">Studio</span>
+        </div>
 
-      <div className="groupe">
-        <button disabled={rienAAnnuler} onClick={annuler}>Annuler</button>
-        <button disabled={rienARetablir} onClick={retablir}>Rétablir</button>
-      </div>
+        <label className="projet">
+          <span>Projet :</span>
+          <input
+            key={nom}
+            defaultValue={nom}
+            aria-label="Nom du meuble"
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            onBlur={(e) => {
+              if (e.target.value === nom) return
+              if (!renommerMeuble(e.target.value).ok) e.target.value = nom
+            }}
+          />
+        </label>
+        {modifie && <span className="point-modifie" title="Modifications non enregistrées">●</span>}
 
-      <div className="groupe">
-        <button className={outil === 'deplacer' ? 'actif' : ''} onClick={() => definirOutil('deplacer')}>Déplacer</button>
-        <button className={outil === 'dimensionner' ? 'actif' : ''} onClick={() => definirOutil('dimensionner')}>Dimensionner</button>
-        <button className={outil === 'points' ? 'actif' : ''} onClick={() => definirOutil('points')}>Relier par points</button>
-        <button className={outil === 'rectangle' ? 'actif' : ''} onClick={() => definirOutil('rectangle')}>Rectangle</button>
-      </div>
-      
-      <div className="groupe">
-        {VUES.map(([cle, libelle]) => (
-          <button key={cle} onClick={() => commandesCamera.vue(cle)}>{libelle}</button>
+        <nav className="liens">
+          <button onClick={nouveau}>Nouveau</button>
+          <button onClick={ouvrir}>Ouvrir</button>
+          <button onClick={sauvegarder}>Enregistrer</button>
+          <button onClick={sauvegarderSous}>Enregistrer sous…</button>
+          <button onClick={ouvrirReference}>Table de référence</button>
+          <button onClick={exporter}>Exporter (CSV)</button>
+        </nav>
+
+        <div className="liens historique">
+          <button disabled={rienAAnnuler} onClick={annuler}>
+            <Icone nom="annuler" taille={15} /> Annuler
+          </button>
+          <button disabled={rienARetablir} onClick={retablir}>
+            <Icone nom="retablir" taille={15} /> Rétablir
+          </button>
+          <BoutonTheme />
+        </div>
+      </header>
+
+      <div className="barre-outils">
+        {OUTILS.map(([cle, libelle, icone]) => (
+          <button key={cle} className={outil === cle ? 'actif' : ''} onClick={() => definirOutil(cle)}>
+            <Icone nom={icone} /> {libelle}
+          </button>
         ))}
-        <button onClick={() => commandesCamera.recentrer()}>Recentrer</button>
+        <span className="separateur" />
+        <div className="vues">
+          {VUES.map(([cle, libelle]) => (
+            <button key={cle} onClick={() => commandesCamera.vue(cle)}>
+              {libelle}
+            </button>
+          ))}
+          <button onClick={() => commandesCamera.recentrer()}>Recentrer</button>
+        </div>
       </div>
-
-      <div className="groupe">
-        <button onClick={exporter}>Exporter la liste (CSV)</button>
-      </div>
-    </header>
+    </>
   )
 }

@@ -3,6 +3,7 @@
 import { TEINTES, GRAINS } from '../domain/constants.js'
 import { useStore } from '../store/useStore.js'
 import { URL_GRAIN } from '../scene/textures.js'
+import { Icone } from './Icones.jsx'
 
 export default function Palette({ pieceId }) {
   const teinteActive = useStore((s) => s.teinteActive)
@@ -53,10 +54,10 @@ export default function Palette({ pieceId }) {
       </div>
       <p className="vide">{grainActif ?? 'Teinte unie (sans grain)'}</p>
 
-      <div className="rangee">
-        <button disabled={!teinteActive} onClick={() => peindrePiece(pieceId, teinteActive)}>
-          Appliquer à la pièce
-        </button>
+      <button className="primaire plein" disabled={!teinteActive} onClick={() => peindrePiece(pieceId, teinteActive)}>
+        <Icone nom="check" /> Appliquer à la pièce
+      </button>
+      <div className="rangee sous-actions">
         <button onClick={() => peindrePiece(pieceId, null)}>Retirer la teinte</button>
         <button className={mode === 'peindre' ? 'actif' : ''} onClick={() => definirMode('peindre')}>
           {mode === 'peindre' ? 'Terminer la peinture par face' : 'Peindre une face'}

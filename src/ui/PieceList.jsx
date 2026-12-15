@@ -2,7 +2,10 @@
 import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useChevauchements } from '../store/useChevauchements.js'
+import { demanderConfirmation } from '../store/useConfirmation.js'
 import { fmt, lireNombre } from './Champs.jsx'
+import { Icone } from './Icones.jsx'
+import BoisAPrevoir from './BoisAPrevoir.jsx'
 
 const VIDE = { nom: '', longueur: '', largeur: '', epaisseur: '' }
 
@@ -32,7 +35,9 @@ function NouvellePiece() {
           <input placeholder="Largeur" value={champs.largeur} onChange={maj('largeur')} />
           <input placeholder="Épaisseur" value={champs.epaisseur} onChange={maj('epaisseur')} />
         </div>
-        <button type="submit">Créer la pièce (cm)</button>
+        <button type="submit" className="primaire plein">
+          <Icone nom="plus" /> Créer la pièce (cm)
+        </button>
         <p className="vide">Si une pièce est sélectionnée, la nouvelle se pose sur son dessus.</p>
       </form>
     </section>
@@ -45,6 +50,19 @@ export default function PieceList() {
   const selectionner = useStore((s) => s.selectionner)
   const { couples, ids: enChevauchement } = useChevauchements()
   const nomDe = (id) => pieces.find((p) => p.id === id)?.nom
+  const dupliquerPiece = useStore((s) => s.dupliquerPiece)
+  const supprimerPiece = useStore((s) => s.supprimerPiece)
+  const selection = pieces.find((p) => p.id === selectionId)
+  const supprimer = async () => {
+    const ok = await demanderConfirmation({
+      titre: 'Supprimer la pièce',
+      message: `La pièce « ${selection.nom} » sera retirée du meuble. Vous pourrez annuler cette action avec le bouton Annuler.`,
+      confirmer: 'Supprimer',
+      annuler: 'Garder',
+      danger: true,
+    })
+    if (ok) supprimerPiece(selection.id)
+  }
 
   return (
     <>
@@ -83,7 +101,16 @@ export default function PieceList() {
             ))}
           </ul>
         )}
+        <div className="rangee actions-piece">
+          <button disabled={!selection} onClick={() => dupliquerPiece(selection.id)}>
+            <Icone nom="copie" taille={16} /> Dupliquer
+          </button>
+          <button className="danger" disabled={!selection} onClick={supprimer}>
+            <Icone nom="corbeille" taille={16} /> Supprimer
+          </button>
+        </div>
       </section>
+      <BoisAPrevoir />
     </>
   )
 }
