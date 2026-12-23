@@ -27,5 +27,4 @@ lerna-debug.log*
 *.sln
 *.sw?
 
-# Ancienne copie locale de l'application
-/iroko/
+

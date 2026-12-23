@@ -268,19 +268,124 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--or); }
 .etiquette-point { transform: translate(14px, 14px); padding: 2px 8px; border: 1px solid; border-radius: 6px; background: rgba(255, 255, 255, 0.95); color: #2a2622; font-size: 0.75rem; white-space: nowrap; }
 .etiquette-dessin { transform: translate(16px, -28px); padding: 3px 10px; border: 1px solid #4da3ff; border-radius: 6px; background: rgba(255, 255, 255, 0.96); color: #2a2622; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 
-/* Écran d'accueil */
+/* Écran d'accueil : des objets posés dans un espace 3D, avec un éclairage doux et une légère parallaxe */
 .demarrage {
-  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: hidden;
   background: var(--accueil-fond);
+  --px: 0; --py: 0; /* position de la souris, de -1 à 1 (mise à jour par StartScreen) */
 }
-.accueil { display: flex; flex-direction: column; align-items: center; padding: 24px; text-align: center; }
-.accueil h1 { margin: 14px 0 0; font-size: clamp(2.6rem, 7vw, 4rem); font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
-.accueil-sous { margin: 6px 0 0; color: var(--or-texte); font-size: 1.4rem; letter-spacing: 0.08em; }
-.accueil-phrase { margin: 14px 0 28px; font-size: 1.1rem; color: var(--texte-2); }
-.accueil-choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-.choix { flex-direction: column; gap: 10px; width: 150px; min-height: 90px; padding: 14px 10px; border-radius: 10px; font-size: 0.95rem; line-height: 1.25; background: var(--surface-2); }
-.choix-principal { background: var(--or); border-color: var(--or); color: var(--sur-or); font-weight: 600; }
-.choix-principal:hover:not(:disabled) { background: var(--or-vif); border-color: var(--or-vif); }
+.fond-lumiere, .fond-vignette { position: absolute; pointer-events: none; }
+.fond-lumiere {
+  inset: -12%;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--or) 26%, transparent) 0%, transparent 52%);
+  transform: translate3d(calc(var(--px) * -34px), calc(var(--py) * -22px), 0);
+  animation: lumiere-derive 18s ease-in-out infinite alternate;
+}
+.fond-lumiere-2 {
+  background: radial-gradient(circle at 16% 84%, color-mix(in srgb, var(--texte) 8%, transparent) 0%, transparent 46%);
+  transform: translate3d(calc(var(--px) * 18px), calc(var(--py) * 12px), 0);
+  animation-duration: 26s; animation-direction: alternate-reverse;
+}
+.fond-vignette { inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(0, 0, 0, 0.32) 135%); }
+:root[data-theme='clair'] .fond-vignette { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(80, 58, 22, 0.14) 135%); }
+@keyframes lumiere-derive { from { translate: 0 0; } to { translate: 3% 2.5%; } }
+
+.accueil-scene { position: relative; perspective: 1100px; }
+.accueil {
+  display: flex; flex-direction: column; align-items: center; padding: 24px; text-align: center;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--py) * -3.5deg)) rotateY(calc(var(--px) * 5deg));
+}
+
+/* Logo : une pièce dorée qui tourne lentement (des facettes autour du disque forment sa tranche) */
+.logo3d { --d: 132px; position: relative; width: var(--d); height: var(--d); margin-bottom: 26px; transform-style: preserve-3d; transform: translateZ(60px); }
+.logo3d-piece { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-9deg) rotateY(-22deg); animation: logo-tourne 18s linear infinite; }
+.logo3d-piece > * { position: absolute; inset: 0; border-radius: 50%; }
+.logo3d-piece > .logo3d-rim {
+  inset: auto; left: 50%; top: 50%; border-radius: 0;
+  width: calc(var(--d) * 0.104); height: calc(var(--d) * 0.104);
+  margin: calc(var(--d) * -0.052) 0 0 calc(var(--d) * -0.052);
+  backface-visibility: hidden;
+  transform: rotateZ(var(--a)) translateY(calc(var(--d) * -0.5)) rotateX(90deg);
+}
+.logo3d-face {
+  backface-visibility: hidden; overflow: hidden;
+  background: radial-gradient(circle at 30% 24%, #fff0b8 0%, #f0c866 22%, #d9a444 50%, #b07a24 78%, #8a5c16 100%);
+  box-shadow: inset 0 3px 4px rgba(255, 248, 215, 0.75), inset 0 -5px 9px rgba(96, 58, 8, 0.6), inset 0 0 0 2px rgba(120, 76, 14, 0.35);
+}
+.logo3d-av { transform: translateZ(calc(var(--d) * 0.05)); }
+.logo3d-ar { transform: rotateY(180deg) translateZ(calc(var(--d) * 0.05)); }
+/* le plateau intérieur est en creux, le bord reste en relief */
+.logo3d-face::before {
+  content: ''; position: absolute; inset: 9%; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #f5d680 0%, #e2b255 45%, #c58f31 100%);
+  box-shadow: inset 0 4px 7px rgba(90, 52, 6, 0.55), inset 0 -2px 3px rgba(255, 235, 170, 0.6), 0 1.5px 0 rgba(255, 244, 200, 0.8);
+}
+/* reflet lumineux qui balaie la face */
+.logo3d-face::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.7) 49%, rgba(255, 255, 255, 0.15) 54%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+  animation: logo-reflet 5.5s ease-in-out infinite;
+}
+.logo3d-arbre { backface-visibility: hidden; border-radius: 0; }
+.logo3d-arbre.av { transform: translateZ(calc(var(--d) * var(--k))); }
+.logo3d-arbre.ar { transform: rotateY(180deg) translateZ(calc(var(--d) * var(--k))); }
+.logo3d-arbre svg { display: block; width: 100%; height: 100%; }
+.arbre-relief { filter: drop-shadow(0 2px 1.5px rgba(70, 40, 5, 0.55)) drop-shadow(0 -1px 0 rgba(255, 238, 175, 0.5)); }
+.logo3d-ombre { position: absolute; left: 10%; right: 10%; bottom: -40px; height: 20px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%); filter: blur(5px); }
+:root[data-theme='clair'] .logo3d-ombre { opacity: 0.45; }
+@keyframes logo-tourne { from { transform: rotateX(-9deg) rotateY(0deg); } to { transform: rotateX(-9deg) rotateY(360deg); } }
+@keyframes logo-reflet { 0%, 35% { background-position: 130% 0; } 75%, 100% { background-position: -30% 0; } }
+
+/* Textes à des profondeurs différentes */
+.accueil h1 {
+  margin: 14px 0 0; font-size: clamp(2.6rem, 7vw, 4rem); font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+  transform: translateZ(34px);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 rgba(0, 0, 0, 0.28), 0 3px 0 rgba(0, 0, 0, 0.22), 0 4px 0 rgba(0, 0, 0, 0.16), 0 11px 16px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme='clair'] .accueil h1 {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 0 rgba(90, 65, 25, 0.2), 0 3px 0 rgba(90, 65, 25, 0.15), 0 4px 0 rgba(90, 65, 25, 0.1), 0 10px 14px rgba(70, 50, 15, 0.22);
+}
+.accueil-sous { margin: 6px 0 0; color: var(--or-texte); font-size: 1.4rem; letter-spacing: 0.08em; transform: translateZ(24px); }
+.accueil-phrase { margin: 14px 0 32px; font-size: 1.1rem; color: var(--texte-2); transform: translateZ(16px); }
+
+/* Boutons en relief : ils s'enfoncent quand on appuie */
+.accueil-choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; transform-style: preserve-3d; transform: translateZ(8px); }
+.accueil-choix .choix {
+  flex-direction: column; gap: 10px; width: 150px; min-height: 90px; padding: 14px 10px; border-radius: 12px; font-size: 0.95rem; line-height: 1.25;
+  border: 1px solid color-mix(in srgb, var(--bord) 70%, #000);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 84%, #fff) 0%, var(--surface-2) 55%, color-mix(in srgb, var(--surface-2) 90%, #000) 100%);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--surface-2) 45%, #000), 0 10px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transform: translateY(0); transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.15s;
+}
+.accueil-choix .choix:hover:not(:disabled) {
+  transform: translateY(-2px); filter: brightness(1.07);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--surface-2) 45%, #000), 0 16px 22px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.accueil-choix .choix:active:not(:disabled) {
+  transform: translateY(5px); filter: brightness(0.96); transition-duration: 0.04s;
+  box-shadow: 0 0 0 color-mix(in srgb, var(--surface-2) 45%, #000), 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+.accueil-choix .choix:focus-visible { outline: 2px solid var(--or-vif); outline-offset: 4px; }
+.accueil-choix .choix-principal {
+  color: var(--sur-or); font-weight: 600; border-color: color-mix(in srgb, var(--or) 60%, #000);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--or-vif) 80%, #fff) 0%, var(--or) 58%, color-mix(in srgb, var(--or) 86%, #000) 100%);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--or) 52%, #000), 0 10px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.accueil-choix .choix-principal:hover:not(:disabled) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--or-vif) 80%, #fff) 0%, var(--or) 58%, color-mix(in srgb, var(--or) 86%, #000) 100%);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--or) 52%, #000), 0 16px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.accueil-choix .choix-principal:active:not(:disabled) { box-shadow: 0 0 0 color-mix(in srgb, var(--or) 52%, #000), 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 2px 5px rgba(90, 55, 5, 0.4); }
+:root[data-theme='clair'] .accueil-choix .choix { box-shadow: 0 5px 0 color-mix(in srgb, var(--surface-2) 72%, #6a4e1c), 0 10px 16px rgba(70, 50, 15, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+:root[data-theme='clair'] .accueil-choix .choix:hover:not(:disabled) { box-shadow: 0 7px 0 color-mix(in srgb, var(--surface-2) 72%, #6a4e1c), 0 16px 22px rgba(70, 50, 15, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+:root[data-theme='clair'] .accueil-choix .choix:active:not(:disabled) { box-shadow: 0 0 0 transparent, 0 2px 4px rgba(70, 50, 15, 0.25), inset 0 2px 5px rgba(70, 50, 15, 0.2); }
+
+/* Animations réduites : la pièce reste immobile, légèrement inclinée, et rien ne bouge avec la souris */
+@media (prefers-reduced-motion: reduce) {
+  .logo3d-piece, .logo3d-face::after, .fond-lumiere { animation: none; }
+  .accueil-choix .choix { transition: none; }
+}
 
 /* Bouton de thème sur l'écran d'accueil */
 .accueil-theme { position: absolute; top: 16px; right: 16px; background: var(--surface-2); font-size: 0.8rem; }
